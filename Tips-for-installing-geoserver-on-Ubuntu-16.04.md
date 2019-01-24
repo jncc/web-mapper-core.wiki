@@ -66,7 +66,7 @@ Once we've done these tweaks we can exit from the geoserver user back to root.
 exit
 ~~~~
 
-Now while we are still root, lets create a systemd startup file for geoserver. Using your editor of choice (mine is jstar :) create a file called /etc/systemd/system/geoserver.service which contains the following:
+Now while we are still root, lets create a systemd startup file for geoserver. Using your editor of choice (mine is jstar :) create a file called '/etc/systemd/system/geoserver.service' which contains the following:
 ~~~~
 [Unit]
 Description=GeoServer Map Daemon
