@@ -138,5 +138,164 @@ This table holds all of the lookups that might be needed. They are all stored in
         public string LookupCategory { get; set; } //which lookup category am I in?
 ~~~~
 
-TBC
+## API Endpoints
+The following API endpoints are currently defined, and return real test data which is stored in the database.
+You can test them yourselves :)
+
+#### Return a list of Maps:
+http://jnccdev-api.esdm.co.uk/api/Map
+~~~~
+{
+  "mapInstances": [
+    {
+      "mapInstanceId": 1,
+      "name": "EMODnet",
+      "description": "<p>Configurable <strong>EMODnet</strong> description.</p><p><a href=\"http://www.emodnet.eu/\" target=\"_blank\">EMODnet</a></p>"
+    },
+    {
+      "mapInstanceId": 2,
+      "name": "OSPAR",
+      "description": "<p>Configurable <strong>OSPAR</strong> description.</p><p><a href=\"https://www.ospar.org/\" target=\"_blank\">OSPAR</a></p>"
+    }
+  ]
+}
+~~~~
+#### Return a specific map by mapInstanceId or by Name:
+http://jnccdev-api.esdm.co.uk/api/Map/1
+or
+http://jnccdev-api.esdm.co.uk/api/MapByName/OSPAR
+~~~~
+{
+  "mapInstance": {
+    "mapInstanceId": 2,
+    "name": "OSPAR",
+    "description": "<p>Configurable <strong>OSPAR</strong> description.</p><p><a href=\"https://www.ospar.org/\" target=\"_blank\">OSPAR</a></p>",
+    "centre": "[52,-3]",
+    "zoom": 6,
+    "baseLayerList": "OpenStreetMap,OpenTopoMap",
+    "baseLayers": [
+      {
+        "baseLayerId": 1,
+        "name": "OpenStreetMap",
+        "metadataUrl": "http://openstreetmap.org",
+        "type": "OSM",
+        "url": "//{a-f}.osm.esdm.co.uk/osm/900913/c/{z}/{x}/{y}.png",
+        "visible": true
+      },
+      {
+        "baseLayerId": 2,
+        "name": "OpenTopoMap",
+        "metadataUrl": "http://opentopomap.org",
+        "type": "OSM",
+        "url": "//{a-f}.osm.esdm.co.uk/osm/900913/tc/{z}/{x}/{y}.png",
+        "visible": true
+      }
+    ],
+    "layerGroups": [
+      {
+        "layerGroupId": 2,
+        "name": "Collection of Layers",
+        "description": "<p>Collection of <strong>Layers</strong></p>",
+        "mapInstanceId": 2,
+        "layers": [
+          {
+            "layerId": 3,
+            "name": "Overlay Layer 3",
+            "description": "<p>An Overlay Layer</p>",
+            "metadataUrl": null,
+            "subLayerGroup": null,
+            "type": "WMS",
+            "url": "",
+            "order": 1,
+            "visible": true,
+            "opacity": 0.5,
+            "layerGroupId": 2,
+            "filters": [
+              {
+                "filterId": 4,
+                "name": "Species Filter",
+                "description": "<p>A Filter for <strong>Species</strong></p>",
+                "metadataUrl": "",
+                "type": "Lookup",
+                "attribute": "species",
+                "lookupCategory": "Species",
+                "layerId": 3
+              }
+            ]
+          },
+          {
+            "layerId": 4,
+            "name": "Overlay Layer 4",
+            "description": "<p>An Overlay Layer</p>",
+            "metadataUrl": null,
+            "subLayerGroup": null,
+            "type": "WMS",
+            "url": "",
+            "order": 2,
+            "visible": true,
+            "opacity": 0.5,
+            "layerGroupId": 2,
+            "filters": []
+          }
+        ]
+      }
+    ]
+  }
+}
+~~~~
+#### Return a list of Lookup categories:
+http://jnccdev-api.esdm.co.uk/api/Lookup
+~~~~
+{
+  "lookupCategories": [
+    "Habitat",
+    "Species"
+  ]
+}
+~~~~
+#### Return a list of Lookups in a particular Category:
+http://jnccdev-api.esdm.co.uk/api/Lookup/Habitat
+~~~~
+{
+  "lookupResults": [
+    {
+      "lookupId": 7,
+      "code": "HB0",
+      "name": "Habitat 0",
+      "lookupCategory": "Habitat"
+    },
+    {
+      "lookupId": 8,
+      "code": "HB1",
+      "name": "Habitat 1",
+      "lookupCategory": "Habitat"
+    },
+    {
+      "lookupId": 9,
+      "code": "HB2",
+      "name": "Habitat 2",
+      "lookupCategory": "Habitat"
+    },
+    {
+      "lookupId": 10,
+      "code": "HB3",
+      "name": "Habitat 3",
+      "lookupCategory": "Habitat"
+    },
+    {
+      "lookupId": 11,
+      "code": "HB4",
+      "name": "Habitat 4",
+      "lookupCategory": "Habitat"
+    },
+    {
+      "lookupId": 12,
+      "code": "HB5",
+      "name": "Habitat 5",
+      "lookupCategory": "Habitat"
+    }
+  ]
+}
+~~~~
+
 
