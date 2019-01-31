@@ -8,7 +8,7 @@ The tables are described as follows:
 
 #### BaseLayer
 This table holds a list of Baselayers that all Maps may reference.
-The fields are defined in the web-api with comments that explain what they are for, so rather than re-describe each field again here I have just pasted the definitions from the web-api code for now:
+The fields are defined in the web-api code with comments that explain what they are for, so rather than re-describe each field again here I have just pasted the definitions from the web-api code for now:
 ~~~~
         public long BaseLayerId { get; set; }   //Unique BaseLayer ID
         public string Name { get; set; }        //Unique BaseLayer Name
