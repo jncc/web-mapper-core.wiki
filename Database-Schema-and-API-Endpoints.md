@@ -20,13 +20,13 @@ The fields are defined in the web-api code with comments that explain what they 
 #### MapInstance
 This table holds the list of available Maps. Each Map record consist of the following fields which are defined in the web-api as:
 ~~~~
-        public long MapInstanceId { get; set; } //Unique Map Instance ID
-        public string Name { get; set; }        //Map name
-        public string Description { get; set; } //Map description (may contain HTML)
-        public string Centre { get; set; }      //Initial Map Centre in EPSG:4326 e.g. [-3.5,52.25]
-        public int Zoom { get; set; }           //Initial Zoom Level 1-22
-        public string BaseLayerList { get; set; }//Comma separated list of either BaseLayerIds or Names
-        public string VisibleBaseLayer { get; set; } //which BaseLayer is initially visible?
+        public long MapInstanceId { get; set; }     //Unique Map Instance ID
+        public string Name { get; set; }            //Map name
+        public string Description { get; set; }     //Map description (may contain HTML)
+        public string Centre { get; set; }          //Initial Map Centre in EPSG:4326, e.g. [-3.5,52.25]
+        public int Zoom { get; set; }               //Initial Zoom Level 1-22
+        public string BaseLayerList { get; set; }   //Comma separated list of (either BaseLayerIds or Names)
+        public string VisibleBaseLayer { get; set; }//which BaseLayer is initially visible? (either BaseLayerId or Name)
 ~~~~
 We chose the hold a list of baselayers in BaseLayerList (which can be BaseLayerIds or Names) rather than hold the baselayer's of each map in a child table, so that the baselayer definitions could be re-used across multiple maps without having to re-specify them over and over again. We also specify which BaseLayer is visible by default (by Name or by BaseLayerId).
 
