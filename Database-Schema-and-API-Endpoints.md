@@ -24,7 +24,7 @@ This table holds the list of available Maps. Each Map record consist of the foll
         public long MapInstanceId { get; set; } //Unique Map Instance ID
         public string Name { get; set; }        //Map name
         public string Description { get; set; } //Map description (may contain HTML)
-        public string Centre { get; set; }      //Initial Map Centre in EPSG:4326 e.g. [52.0,-3.0]
+        public string Centre { get; set; }      //Initial Map Centre in EPSG:4326 e.g. [-3.5,52.25]
         public int Zoom { get; set; }           //Initial Zoom Level 1-22
         public string BaseLayerList { get; set; }//Comma separated list of either BaseLayerIds or Names
 ~~~~
