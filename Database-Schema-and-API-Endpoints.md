@@ -170,7 +170,7 @@ http://jnccdev-api.esdm.co.uk/api/MapByName/OSPAR
     "mapInstanceId": 2,
     "name": "OSPAR",
     "description": "<p>Configurable <strong>OSPAR</strong> description.</p><p><a href=\"https://www.ospar.org/\" target=\"_blank\">OSPAR</a></p>",
-    "centre": "[52,-3]",
+    "centre": "[-3.507729, 52.304535]",
     "zoom": 6,
     "baseLayerList": "OpenStreetMap,OpenTopoMap",
     "baseLayers": [
