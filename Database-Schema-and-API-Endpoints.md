@@ -2,7 +2,7 @@ This document is Work In Progress and likely to change as the project develops.
 
 ## Database Schema
 The initial schema we have developed looks like this:
-![screenshot_2019-01-31_11-08-41](https://user-images.githubusercontent.com/725219/52052111-7197e400-254d-11e9-832a-8aa3c3ae0c4a.png)
+![screenshot_2019-01-31_13-43-49](https://user-images.githubusercontent.com/725219/52057956-4ff32880-255e-11e9-97af-9f3e15d6fa07.png)
 
 The tables are described as follows:
 
@@ -15,7 +15,6 @@ The fields are defined in the web-api code with comments that explain what they 
         public string MetadataUrl { get; set; } //could be used for BaseLayer attribution?
         public string Type { get; set; }        //the type of layer, e.g. OSM, Bing, Tile etc.
         public string Url { get; set; }         //the source Url for the layer
-        public Boolean Visible { get; set; }    //is the layer visible initially?
 ~~~~
 
 #### MapInstance
@@ -27,8 +26,9 @@ This table holds the list of available Maps. Each Map record consist of the foll
         public string Centre { get; set; }      //Initial Map Centre in EPSG:4326 e.g. [-3.5,52.25]
         public int Zoom { get; set; }           //Initial Zoom Level 1-22
         public string BaseLayerList { get; set; }//Comma separated list of either BaseLayerIds or Names
+        public string VisibleBaseLayer { get; set; } //which BaseLayer is initially visible?
 ~~~~
-We chose the hold a list of baselayers in BaseLayerList (which can be BaseLayerIds or Names) rather than hold the baselayer's of each map in a child table, so that the baselayer definitions could be re-used across multiple maps without having to re-specify them over and over again.
+We chose the hold a list of baselayers in BaseLayerList (which can be BaseLayerIds or Names) rather than hold the baselayer's of each map in a child table, so that the baselayer definitions could be re-used across multiple maps without having to re-specify them over and over again. We also specify which BaseLayer is visible by default (by Name or by BaseLayerId).
 
 #### LayerGroup
 This table holds the list of Layer Groups.
@@ -173,6 +173,7 @@ http://jnccdev-api.esdm.co.uk/api/MapByName/OSPAR
     "centre": "[-3.507729, 52.304535]",
     "zoom": 6,
     "baseLayerList": "OpenStreetMap,OpenTopoMap",
+    "visibleBaseLayer": "OpenTopoMap",
     "baseLayers": [
       {
         "baseLayerId": 1,
@@ -180,7 +181,7 @@ http://jnccdev-api.esdm.co.uk/api/MapByName/OSPAR
         "metadataUrl": "http://openstreetmap.org",
         "type": "OSM",
         "url": "//{a-f}.osm.esdm.co.uk/osm/900913/c/{z}/{x}/{y}.png",
-        "visible": true
+        "visible": false
       },
       {
         "baseLayerId": 2,
