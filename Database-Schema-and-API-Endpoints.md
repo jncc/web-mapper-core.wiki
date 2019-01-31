@@ -161,7 +161,7 @@ http://jnccdev-api.esdm.co.uk/api/Map
 }
 ~~~~
 #### Return a specific map by mapInstanceId or by Name:
-http://jnccdev-api.esdm.co.uk/api/Map/1
+http://jnccdev-api.esdm.co.uk/api/Map/2
 or
 http://jnccdev-api.esdm.co.uk/api/MapByName/OSPAR
 ~~~~
