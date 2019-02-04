@@ -152,6 +152,8 @@ You can test them yourselves :)
 
 #### Return a list of Maps:
 http://jnccdev-api.esdm.co.uk/api/MapId
+or
+http://jnccdev-api.esdm.co.uk/api/MapInstance
 ~~~~
 {
   "mapInstances": [
@@ -169,7 +171,7 @@ http://jnccdev-api.esdm.co.uk/api/MapId
 }
 ~~~~
 #### Return a specific map by Name or by mapInstanceId:
-http://jnccdev-api.esdm.co.uk/api/Map/emodnet
+http://jnccdev-api.esdm.co.uk/api/MapInstance/emodnet
 or
 http://jnccdev-api.esdm.co.uk/api/MapId/1
 ~~~~
