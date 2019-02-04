@@ -2,7 +2,7 @@ This document is Work In Progress and likely to change as the project develops.
 
 ## Database Schema
 The initial schema we have developed looks like this:
-![screenshot_2019-01-31_13-43-49](https://user-images.githubusercontent.com/725219/52057956-4ff32880-255e-11e9-97af-9f3e15d6fa07.png)
+![screenshot_2019-02-04_18-16-55](https://user-images.githubusercontent.com/725219/52228018-24977300-28a9-11e9-9b9a-619f57c94ab6.png)
 
 The tables are described as follows:
 
