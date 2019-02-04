@@ -36,6 +36,8 @@ This table holds the list of Layer Groups.
         public long LayerGroupId { get; set; }   //Unique LayerGroup ID
         public string Name { get; set; }         //Layer Group Name
         public string Description { get; set; }  //Short Descriptive text about the LayerGroup (can contain HTML)
+        public long Order { get; set; }           //Initial Order for the Layer Group
+
         //foreign keys
         public long MapInstanceId { get; set; }  //Which MapInstance do I belong to?
 ~~~~
@@ -44,16 +46,22 @@ This table holds the list of Layer Groups.
 This is the list of Layers which belong to LayerGroups. Some layers can be further placed into a SubLayerGroup if this field is not null.
 ~~~~
         public long LayerId { get; set; }         //Unique Layer ID
-        public string Name { get; set; }          //Layer Name
-        public string Description { get; set; }   //Short Descriptive text about the layer (can contain HTML)
-        public string MetadataUrl { get; set; }   //(?) Icon after Layer Name
+        public string Name { get; set; }         //Short Descriptive text about the layer (can contain HTML)
+        public string MetadataDescription { get; set; } //(?) Icon after Layer Name to external page (hover text)
+        public string MetadataUrl { get; set; }   //(?) Icon after Layer Name to external page (link URL)
+        public string DownloadURL {get; set; }    //Link to download the dataset
         public string SubLayerGroup { get; set; } //Optional sub group to be grouped in or NULL
         public string Type { get; set; }          //Layer Source type e.g. WMS WMTS Tile etc.
         public string Url { get; set; }           //Base Url not including filter params
-        public long Order { get; set; }           //Initial Order in the Layer Group (or SubLayerGroup)
+        public string LayerName { get; set; }     //WMS or WMTS layer name
+        public string StyleName { get; set; }     //WMS or WMTS style name
+        public long Order { get; set; }           //Initial Order within the Layer Group (or SubLayerGroup)
         public Boolean Visible { get; set; }      //Initial Visibility
         [Range(0.0f,1.0f)]
         public float Opacity { get; set; }        //Initial Opacity
+        public string Centre { get; set; }        //Layer specific Centre in EPSG:4326, e.g. [-3.5,52.25]
+        public int Zoom { get; set; }             //Layer specific Zoom Level 1-22
+
         //foreign keys
         public long LayerGroupId { get; set; }    //which LayerGroup am I in?
 ~~~~
@@ -143,7 +151,7 @@ The following API endpoints are currently defined, and return real test data whi
 You can test them yourselves :)
 
 #### Return a list of Maps:
-http://jnccdev-api.esdm.co.uk/api/Map
+http://jnccdev-api.esdm.co.uk/api/MapId
 ~~~~
 {
   "mapInstances": [
@@ -160,20 +168,20 @@ http://jnccdev-api.esdm.co.uk/api/Map
   ]
 }
 ~~~~
-#### Return a specific map by mapInstanceId or by Name:
-http://jnccdev-api.esdm.co.uk/api/Map/2
+#### Return a specific map by Name or by mapInstanceId:
+http://jnccdev-api.esdm.co.uk/api/Map/emodnet
 or
-http://jnccdev-api.esdm.co.uk/api/MapByName/OSPAR
+http://jnccdev-api.esdm.co.uk/api/MapId/1
 ~~~~
 {
   "mapInstance": {
-    "mapInstanceId": 2,
-    "name": "OSPAR",
-    "description": "<p>Configurable <strong>OSPAR</strong> description.</p><p><a href=\"https://www.ospar.org/\" target=\"_blank\">OSPAR</a></p>",
+    "mapInstanceId": 1,
+    "name": "EMODnet",
+    "description": "<p>Configurable <strong>EMODnet</strong> description.</p><p><a href=\"http://www.emodnet.eu/\" target=\"_blank\">EMODnet</a></p>",
     "centre": "[-3.507729, 52.304535]",
     "zoom": 6,
     "baseLayerList": "OpenStreetMap,OpenTopoMap",
-    "visibleBaseLayer": "OpenTopoMap",
+    "visibleBaseLayer": "OpenStreetMap",
     "baseLayers": [
       {
         "baseLayerId": 1,
@@ -181,7 +189,7 @@ http://jnccdev-api.esdm.co.uk/api/MapByName/OSPAR
         "metadataUrl": "http://openstreetmap.org",
         "type": "OSM",
         "url": "//{a-f}.osm.esdm.co.uk/osm/900913/c/{z}/{x}/{y}.png",
-        "visible": false
+        "visible": true
       },
       {
         "baseLayerId": 2,
@@ -189,28 +197,104 @@ http://jnccdev-api.esdm.co.uk/api/MapByName/OSPAR
         "metadataUrl": "http://opentopomap.org",
         "type": "OSM",
         "url": "//{a-f}.osm.esdm.co.uk/osm/900913/tc/{z}/{x}/{y}.png",
-        "visible": true
+        "visible": false
       }
     ],
     "layerGroups": [
       {
-        "layerGroupId": 2,
-        "name": "Collection of Layers",
+        "layerGroupId": 1,
+        "name": "EMODnet broad-scale seabed habitat map for Europe (EUSeaMap)",
         "description": "<p>Collection of <strong>Layers</strong></p>",
-        "mapInstanceId": 2,
+        "order": 10,
+        "mapInstanceId": 1,
         "layers": [
           {
-            "layerId": 3,
-            "name": "Overlay Layer 3",
-            "description": "<p>An Overlay Layer</p>",
-            "metadataUrl": null,
+            "layerId": 1,
+            "name": "EUNIS/full-detail habitat classification",
+            "metadataDescription": "Broad-scale seabed habitat map for all European waters. Classified in EUNIS classification system, except where translation is not possible.",
+            "metadataUrl": "http://gis.ices.dk/geonetwork/srv/eng/catalog.search#/metadata/02a444c8-bd2d-4e15-8e69-806059103760",
+            "downloadURL": "http://www.emodnet-seabedhabitats.eu/access-data/download-data/?linkid=1",
             "subLayerGroup": null,
             "type": "WMS",
-            "url": "",
+            "url": "//jnccdev-geo.esdm.co.uk/emodnet/wms",
+            "layerName": "eusm2016",
+            "styleName": null,
             "order": 1,
             "visible": true,
             "opacity": 0.5,
-            "layerGroupId": 2,
+            "centre": "[-3.507729, 52.304535]",
+            "zoom": 6,
+            "layerGroupId": 1,
+            "filters": [
+              {
+                "filterId": 1,
+                "name": "Habitat Filter",
+                "description": "<p>A Filter for <strong>Habitats</strong></p>",
+                "metadataUrl": "",
+                "type": "Lookup",
+                "attribute": "habitat",
+                "lookupCategory": "Habitat",
+                "layerId": 1
+              },
+              {
+                "filterId": 2,
+                "name": "Species Filter",
+                "description": "<p>A Filter for <strong>Species</strong></p>",
+                "metadataUrl": "",
+                "type": "Lookup",
+                "attribute": "species",
+                "lookupCategory": "Species",
+                "layerId": 1
+              }
+            ]
+          },
+          {
+            "layerId": 2,
+            "name": "MSFD Benthic Broad Habitat Types",
+            "metadataDescription": "Broad-scale seabed habitat map for all European waters. Classified into Marine Strategy Framework Directive Benthic Broad Habitat Types.",
+            "metadataUrl": "http://gis.ices.dk/geonetwork/srv/eng/catalog.search#/metadata/d23d0516-6ff4-4fb8-bf78-c11991cef78b",
+            "downloadURL": "http://www.emodnet-seabedhabitats.eu/access-data/download-data/?linkid=1",
+            "subLayerGroup": null,
+            "type": "WMS",
+            "url": "//jnccdev-geo.esdm.co.uk/emodnet/wms",
+            "layerName": "eusm_msfd",
+            "styleName": null,
+            "order": 11,
+            "visible": true,
+            "opacity": 0.5,
+            "centre": "[-3.507729, 52.304535]",
+            "zoom": 6,
+            "layerGroupId": 1,
+            "filters": [
+              {
+                "filterId": 3,
+                "name": "Habitat Filter",
+                "description": "<p>A Filter for <strong>Habitats</strong></p>",
+                "metadataUrl": "",
+                "type": "Lookup",
+                "attribute": "habitat",
+                "lookupCategory": "Habitat",
+                "layerId": 2
+              }
+            ]
+          },
+          {
+            "layerId": 3,
+            "name": "Substrate type",
+            "metadataDescription": "Classified biological zones for all European waters. One of several habitat descriptors used to determine the final habitat type.",
+            "metadataUrl": "http://gis.ices.dk/geonetwork/srv/eng/catalog.search#/metadata/ad20fbc7-37d4-40b5-a246-8cdb321e4654",
+            "downloadURL": "http://www.emodnet-seabedhabitats.eu/access-data/download-data/?linkid=1",
+            "subLayerGroup": "Classified habitat descriptors",
+            "type": "WMS",
+            "url": "//jnccdev-geo.esdm.co.uk/emodnet/wms",
+            "layerName": "eusm_bio",
+            "styleName": null,
+            "order": 12,
+            "visible": true,
+            "opacity": 0.5,
+            "centre": "[-3.507729, 52.304535]",
+            "zoom": 6,
+            "layerGroupId": 1,
             "filters": [
               {
                 "filterId": 4,
@@ -226,15 +310,86 @@ http://jnccdev-api.esdm.co.uk/api/MapByName/OSPAR
           },
           {
             "layerId": 4,
-            "name": "Overlay Layer 4",
-            "description": "<p>An Overlay Layer</p>",
-            "metadataUrl": null,
-            "subLayerGroup": null,
+            "name": "Substrate type",
+            "metadataDescription": "Classified seabed substrate types for all European waters. One of several habitat descriptors used to determine the final habitat type. Based on the EMODnet Geology seabed substrate product.",
+            "metadataUrl": "http://gis.ices.dk/geonetwork/srv/eng/catalog.search#/metadata/15adae05-99f0-4275-88c3-26d7908b9f0e",
+            "downloadURL": "http://www.emodnet-seabedhabitats.eu/access-data/download-data/?linkid=1",
+            "subLayerGroup": "Classified habitat descriptors",
             "type": "WMS",
-            "url": "",
+            "url": "//jnccdev-geo.esdm.co.uk/emodnet/wms",
+            "layerName": "eusm_sub",
+            "styleName": null,
             "order": 2,
             "visible": true,
             "opacity": 0.5,
+            "centre": "[-3.507729, 52.304535]",
+            "zoom": 6,
+            "layerGroupId": 1,
+            "filters": []
+          },
+          {
+            "layerId": 5,
+            "name": "EUNIS classification for the UK shelf area at 3 arc-second resolution",
+            "metadataDescription": "Case-study in the use of the \"EUSeaMap\" model to drive a higher resolution three arc-second broad-scale habitat map for the UK shelf where sufficient data are available.",
+            "metadataUrl": "",
+            "downloadURL": "",
+            "subLayerGroup": "Regional broad-scale seabed habitat maps",
+            "type": "WMS",
+            "url": "//jnccdev-geo.esdm.co.uk/emodnet/wms",
+            "layerName": "uksm2016",
+            "styleName": null,
+            "order": 21,
+            "visible": true,
+            "opacity": 0.5,
+            "centre": "[-3.507729, 52.304535]",
+            "zoom": 6,
+            "layerGroupId": 1,
+            "filters": []
+          }
+        ]
+      },
+      {
+        "layerGroupId": 2,
+        "name": "Environmental variables that influence habitat type",
+        "description": "<p>Collection of <strong>Layers</strong></p>",
+        "order": 20,
+        "mapInstanceId": 1,
+        "layers": [
+          {
+            "layerId": 6,
+            "name": "Another Layer 1",
+            "metadataDescription": "Decription",
+            "metadataUrl": "#",
+            "downloadURL": "#",
+            "subLayerGroup": "Regional broad-scale seabed habitat maps",
+            "type": "WMS",
+            "url": "//jnccdev-geo.esdm.co.uk/emodnet/wms",
+            "layerName": "eusm_oxy",
+            "styleName": null,
+            "order": 21,
+            "visible": true,
+            "opacity": 0.5,
+            "centre": "[-3.507729, 52.304535]",
+            "zoom": 6,
+            "layerGroupId": 2,
+            "filters": []
+          },
+          {
+            "layerId": 7,
+            "name": "Another Layer 2",
+            "metadataDescription": "Decription",
+            "metadataUrl": "#",
+            "downloadURL": "#",
+            "subLayerGroup": "Regional broad-scale seabed habitat maps",
+            "type": "WMS",
+            "url": "//jnccdev-geo.esdm.co.uk/emodnet/wms",
+            "layerName": "eusm_oxy",
+            "styleName": null,
+            "order": 21,
+            "visible": true,
+            "opacity": 0.5,
+            "centre": "[-3.507729, 52.304535]",
+            "zoom": 6,
             "layerGroupId": 2,
             "filters": []
           }
