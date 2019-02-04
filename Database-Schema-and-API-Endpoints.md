@@ -28,7 +28,7 @@ This table holds the list of available Maps. Each Map record consist of the foll
         public string BaseLayerList { get; set; }   //Comma separated list of (either BaseLayerIds or Names)
         public string VisibleBaseLayer { get; set; }//which BaseLayer is initially visible? (either BaseLayerId or Name)
 ~~~~
-We chose the hold a list of baselayers in BaseLayerList (which can be BaseLayerIds or Names) rather than hold the baselayer's of each map in a child table, so that the baselayer definitions could be re-used across multiple maps without having to re-specify them over and over again. We also specify which BaseLayer is visible by default (by Name or by BaseLayerId).
+We chose to hold a list of baselayers in a BaseLayerList (which can be BaseLayerIds or Names) rather than hold the baselayer's of each map in a child table, so that the baselayer definitions could be re-used across multiple maps without having to re-specify them over and over again. We also specify which BaseLayer is visible by default (by Name or by BaseLayerId).
 
 #### LayerGroup
 This table holds the list of Layer Groups.
