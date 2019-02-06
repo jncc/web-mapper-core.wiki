@@ -176,7 +176,6 @@ or
 http://jnccdev-api.esdm.co.uk/api/MapId/1
 ~~~~
 {
-  "mapInstance": {
     "mapInstanceId": 1,
     "name": "EMODnet",
     "description": "<p>Configurable <strong>EMODnet</strong> description.</p><p><a href=\"http://www.emodnet.eu/\" target=\"_blank\">EMODnet</a></p>",
@@ -398,7 +397,6 @@ http://jnccdev-api.esdm.co.uk/api/MapId/1
         ]
       }
     ]
-  }
 }
 ~~~~
 #### Return a list of Lookup categories:
