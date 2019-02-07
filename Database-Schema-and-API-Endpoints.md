@@ -195,8 +195,6 @@ http://jnccdev-api.esdm.co.uk/api/MapId/1
     "description": "<p>Configurable <strong>EMODnet</strong> description.</p><p><a href=\"http://www.emodnet.eu/\" target=\"_blank\">EMODnet</a></p>",
     "centre": "[-3.507729, 52.304535]",
     "zoom": 6,
-    "baseLayerList": "OpenStreetMap,OpenTopoMap",
-    "visibleBaseLayer": "OpenStreetMap",
     "baseLayers": [
       {
         "baseLayerId": 1,
