@@ -86,7 +86,7 @@ We think it might work like this:
 The 'Attribute' field is what needs to be send to geoserver in the query for the map, e.g. 'species'.
 The Type is the type of filter presented in the user interface, so 'Date' would be a date picker, 'Boolean' would be a check box returning 'true' or 'false', and 'Text' is a textbox returning free text. The other two, 'Lookup' and 'LookupMulti' provide the user with a choice of items in a select box or multi-select box.
 
-If the Type is 'Lookup' or LookupMulti', then the Map will perform a query to the web-api with the value of the 'LookupCategory' field. The Api will return a list of JSON items with a 'code' and a 'description'. The codes are valid values that may be given to the WMS parameter defined by the 'Attribute' field when sent as a query to geoserver.
+If the Type is 'Lookup' or LookupMulti', then the Map will perform a query to the web-api with the value of the 'LookupCategory' field. The Api will return a list of JSON items with a 'code' and a 'name'. The codes are valid values that may be given to the WMS parameter defined by the 'Attribute' field when sent as a query to geoserver.
 
 Here is an example.
  Type is set to 'Lookup'
