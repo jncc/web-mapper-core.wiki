@@ -83,10 +83,10 @@ This is all still open to much discussion, but initially we have defined filters
 ~~~~
 We think it might work like this:
 
-The Attribute field is what needs to be send to geoserver in the query for the map, e.g. 'species'.
-The Type is the type of filter presented to the user, so Date would be a date picker, Boolean would be a check box returning 'true' or 'false', and Text is a textbox returning free text. The other two provide the user with a choice of items in a select box or multi-select box.
+The 'Attribute' field is what needs to be send to geoserver in the query for the map, e.g. 'species'.
+The Type is the type of filter presented in the user interface, so 'Date' would be a date picker, 'Boolean' would be a check box returning 'true' or 'false', and 'Text' is a textbox returning free text. The other two, 'Lookup' and 'LookupMulti' provide the user with a choice of items in a select box or multi-select box.
 
-If the Type is 'Lookup' or LookupMulti', then the Map will perform a query to the web-api with the value of the LookupCategory field. The Api will return a list of items with a Code and a Description. The Codes are valid values that may be given to the Attribute when sent as a query to geoserver.
+If the Type is 'Lookup' or LookupMulti', then the Map will perform a query to the web-api with the value of the 'LookupCategory' field. The Api will return a list of JSON items with a 'code' and a 'description'. The codes are valid values that may be given to the WMS parameter defined by the 'Attribute' field when sent as a query to geoserver.
 
 Here is an example.
  Type is set to 'Lookup'
@@ -136,7 +136,7 @@ The map will send a query to /api/Lookup/Species and will be given a list (in JS
   ]
 }
 ~~~~
-The map can then display a drop down containing five species. The user selects 'Species 3', and the map queries the geoserver with a OGC XML filter query containing:
+The map can then display a drop down containing five species. The user selects 'Species 3', and the map queries the geoserver with a OGC XML FILTER query as shown in the example below.
 ~~~~
 http://jnccdev-geo.esdm.co.uk/emodnet/wms?service=WMS&version=1.1.0&request=GetMap&layers=emodnet:eusm2016_200&
 styles=&bbox=-4047295.25,2907255.5,4693708.0,1.272164E7&width=684&height=768&srs=EPSG:3857&format=image/jpeg&
