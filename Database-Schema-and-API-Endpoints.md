@@ -75,8 +75,9 @@ This is all still open to much discussion, but initially we have defined filters
         public string MetadataUrl { get; set; }     //(?) icon to page with more info about the filter? 
         public string Type { get; set; }            //could be one of 'Lookup' (as in select box),'LookupMulti' (multi select box),'Date','Boolean','text'
         public string Attribute { get; set; }       //name of the WMS attribute to send
-        public string LookupCategory { get; set; }  //name of the Filter Category to lookup        
-        
+        public string LookupCategory { get; set; }  //name of the Filter Category to lookup
+        public Boolean IsComplex { get; set; }      //is this complex filter, using SQL view viewparams instead of OGC?
+         
         //foreign keys
         public long LayerId { get; set; }           //which Layer do I belong to?
 ~~~~
@@ -135,7 +136,13 @@ The map will send a query to /api/Lookup/Species and will be given a list (in JS
   ]
 }
 ~~~~
-The map can then display a drop down containing five species. The user selects 'Species 3', and the map queries the geoserver with a query parameter 'species=SP3'.
+The map can then display a drop down containing five species. The user selects 'Species 3', and the map queries the geoserver with a OGC XML filter query containing:
+
+http://jnccdev-geo.esdm.co.uk/emodnet/wms?service=WMS&version=1.1.0&request=GetMap&layers=emodnet:eusm2016_200&styles=&bbox=-4047295.25,2907255.5,4693708.0,1.272164E7&width=684&height=768&srs=EPSG:3857&format=image/jpeg&**FILTER=<Filter><PropertyIsEqualTo><PropertyName>species</PropertyName><Literal>SP3</Literal></PropertyIsEqualTo></Filter>**
+
+Complex filters can only be input via a textbox at present. They return the parameters needed for a SQL view, e.g.:
+
+http://jnccdev-geo.esdm.co.uk/emodnet/wms?service=WMS&version=1.1.0&request=GetMap&layers=emodnet:eusm2016_200&styles=&bbox=-4047295.25,2907255.5,4693708.0,1.272164E7&width=684&height=768&srs=EPSG:3857&format=image/jpeg&**viewparams=species:SP3**
 
 #### Lookup
 This table holds all of the lookups that might be needed. They are all stored in one table, but lookup sets can be categorised so that particular LookupCategories can be queried for.
