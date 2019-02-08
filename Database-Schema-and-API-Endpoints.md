@@ -142,7 +142,7 @@ A call to '/api/Lookup/Species will be given a list (in JSON):
     }
 ]
 ~~~~
-The map can then display a drop down containing five species. The user selects 'Species 3', and the map queries the geoserver with a OGC XML FILTER query as shown in the example below.
+The map can then display a drop down containing all of the returned species. The user selects 'Species 3', and the map queries the Geoserver with a OGC XML FILTER query as shown in the example below.
 ~~~~
 http://jnccdev-geo.esdm.co.uk/emodnet/wms?service=WMS&version=1.1.0&request=GetMap&layers=emodnet:eusm2016_200&
 styles=&bbox=-4047295.25,2907255.5,4693708.0,1.272164E7&width=684&height=768&srs=EPSG:3857&format=image/jpeg&
