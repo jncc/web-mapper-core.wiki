@@ -83,17 +83,23 @@ This is all still open to much discussion, but initially we have defined filters
 ~~~~
 We think it might work like this:
 
-The 'Attribute' field is what needs to be send to geoserver in the query for the map, e.g. 'species'.
-The Type is the type of filter presented in the user interface, so 'Date' would be a date picker, 'Boolean' would be a check box returning 'true' or 'false', and 'Text' is a textbox returning free text. The other two, 'Lookup' and 'LookupMulti' provide the user with a choice of items in a select box or multi-select box.
+The 'Attribute' field is what needs to be sent to Geoserver in the query for the map, e.g. 'species='.
 
-If the Type is 'Lookup' or LookupMulti', then the Map will perform a query to the web-api with the value of the 'LookupCategory' field. The Api will return a list of JSON items with a 'code' and a 'name'. The codes are valid values that may be given to the WMS parameter defined by the 'Attribute' field when sent as a query to geoserver.
+'Type' selects which kind of filter is presented in the user interface, so 'Date' would be a date picker, 'Boolean' would be a check box returning 'true' or 'false', and 'Text' is a text box for any text. The other two, 'Lookup' and 'LookupMulti' provide the user with a choice of items in a select box or multi-select box respectively.
 
-Here is an example.
- Type is set to 'Lookup'
- Attribute is set to 'species'
- LookupCategory is set to 'Species'.
+Values for 'Date', 'Boolean' and 'Text' are sent as a WMS parameter defined by the 'Attribute' field to the Geoserver, either as an OGC XML query (simple filters) or as a SQL VIEW query (complex filters) .
 
-The map will send a query to /api/Lookup/Species and will be given a list (in JSON):
+If the Type is 'Lookup' or LookupMulti', then the Map will perform a query to the web-api URL '/api/Lookup/{LookupCategory}' with the value of the 'LookupCategory' field. The API will return an array of JSON objects, each containing a 'code' and 'name' properties. The code(s) (single select or multi select) are valid values that should be sent as a WMS parameter(s) defined by the 'Attribute' field to the Geoserver, either as an OGC XML query (simple filters) or as a SQL VIEW query (complex filters) .
+
+Here is an example of a typical 'Filter' entry in the database:
+
+ 'Name' = 'MyFilter'
+ 'Description' = "My Example Filer" 
+ 'Type' = 'Lookup'
+ 'Attribute' = 'species'
+ 'LookupCategory' = 'Species'.
+
+A call to '/api/Lookup/Species will be given a list (in JSON):
 ~~~~
 [
     {
