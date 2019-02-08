@@ -92,13 +92,13 @@ Values for 'Date', 'Boolean' and 'Text' are sent as a WMS parameter defined by t
 If the Type is 'Lookup' or LookupMulti', then the Map will perform a query to the web-api URL '/api/Lookup/{LookupCategory}' with the value of the 'LookupCategory' field. The API will return an array of JSON objects, each containing a 'code' and 'name' properties. The code(s) (single select or multi select) are valid values that should be sent as a WMS parameter(s) defined by the 'Attribute' field to the Geoserver, either as an OGC XML query (simple filters) or as a SQL VIEW query (complex filters) .
 
 Here is an example of a typical 'Filter' entry in the database:
-
+~~~~
  'Name' = 'MyFilter'
  'Description' = "My Example Filer" 
  'Type' = 'Lookup'
  'Attribute' = 'species'
  'LookupCategory' = 'Species'.
-
+~~~~
 A call to '/api/Lookup/Species will be given a list (in JSON):
 ~~~~
 [
