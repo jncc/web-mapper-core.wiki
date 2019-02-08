@@ -23,8 +23,8 @@ This table holds the list of available Maps. Each Map record consist of the foll
         public long MapInstanceId { get; set; }     //Unique Map Instance ID
         public string Name { get; set; }            //Map name
         public string Description { get; set; }     //Map description (may contain HTML)
-        public string Centre { get; set; }          //Initial Map Centre in EPSG:4326, e.g. [-3.5,52.25]
-        public int Zoom { get; set; }               //Initial Zoom Level 1-22
+        public string MapCentre { get; set; }       //Initial Map Centre in EPSG:4326, e.g. [-3.5,52.25]
+        public int MapZoom { get; set; }            //Initial Zoom Level 1-22
         public string BaseLayerList { get; set; }   //Comma separated list of (either BaseLayerIds or Names)
         public string VisibleBaseLayer { get; set; }//which BaseLayer is initially visible? (either BaseLayerId or Name)
 ~~~~
@@ -55,12 +55,12 @@ This is the list of Layers which belong to LayerGroups. Some layers can be furth
         public string Url { get; set; }           //Base Url not including filter params
         public string LayerName { get; set; }     //WMS or WMTS layer name
         public string StyleName { get; set; }     //WMS or WMTS style name
-        public long Order { get; set; }           //Initial Order within the Layer Group (or SubLayerGroup)
-        public Boolean Visible { get; set; }      //Initial Visibility
+        public long LayerOrder { get; set; }      //Initial Order within the Layer Group (or SubLayerGroup)
+        public Boolean LayerVisible { get; set; } //Initial Visibility
         [Range(0.0f,1.0f)]
-        public float Opacity { get; set; }        //Initial Opacity
-        public string Centre { get; set; }        //Layer specific Centre in EPSG:4326, e.g. [-3.5,52.25]
-        public int Zoom { get; set; }             //Layer specific Zoom Level 1-22
+        public float LayerOpacity { get; set; }   //Initial Opacity
+        public string LayerCentre { get; set; }   //Layer specific Centre in EPSG:4326, e.g. [-3.5,52.25]
+        public int LayerZoom { get; set; }        //Layer specific Zoom Level 1-22
 
         //foreign keys
         public long LayerGroupId { get; set; }    //which LayerGroup am I in?
@@ -95,8 +95,7 @@ Here is an example.
 
 The map will send a query to /api/Lookup/Species and will be given a list (in JSON):
 ~~~~
-{
-  "lookupResults": [
+[
     {
       "lookupId": 1,
       "code": "SP0",
@@ -133,8 +132,7 @@ The map will send a query to /api/Lookup/Species and will be given a list (in JS
       "name": "Species 5",
       "lookupCategory": "Species"
     }
-  ]
-}
+]
 ~~~~
 The map can then display a drop down containing five species. The user selects 'Species 3', and the map queries the geoserver with a OGC XML FILTER query as shown in the example below.
 ~~~~
@@ -164,13 +162,13 @@ This table holds all of the lookups that might be needed. They are all stored in
 The following API endpoints are currently defined, and return real test data which is stored in the database.
 You can test them yourselves :)
 
-#### Return a list of Maps:
+#### Return a list of Maps
 http://jnccdev-api.esdm.co.uk/api/MapId
 or
 http://jnccdev-api.esdm.co.uk/api/MapInstance
+Returns a JSON array of objects:
 ~~~~
-{
-  "mapInstances": [
+[
     {
       "mapInstanceId": 1,
       "name": "EMODnet",
@@ -181,19 +179,22 @@ http://jnccdev-api.esdm.co.uk/api/MapInstance
       "name": "OSPAR",
       "description": "<p>Configurable <strong>OSPAR</strong> description.</p><p><a href=\"https://www.ospar.org/\" target=\"_blank\">OSPAR</a></p>"
     }
-  ]
-}
+]
 ~~~~
-#### Return a specific map by Name or by mapInstanceId:
+#### Return a specific map by Name or by mapInstanceId
 http://jnccdev-api.esdm.co.uk/api/MapInstance/emodnet
 or
 http://jnccdev-api.esdm.co.uk/api/MapId/1
+Returns a JSON Object:
 ~~~~
 {
     "mapInstanceId": 1,
     "name": "EMODnet",
     "description": "<p>Configurable <strong>EMODnet</strong> description.</p><p><a href=\"http://www.emodnet.eu/\" target=\"_blank\">EMODnet</a></p>",
-    "centre": "[-3.507729, 52.304535]",
+    "center": [
+          -3.507729,
+          52.304535
+    ],
     "zoom": 6,
     "baseLayers": [
       {
@@ -234,8 +235,11 @@ http://jnccdev-api.esdm.co.uk/api/MapId/1
             "styleName": null,
             "order": 1,
             "visible": true,
-            "opacity": 0.5,
-            "centre": "[-3.507729, 52.304535]",
+            "opacity": 0.5,  
+            "center": [
+                   -3.507729,
+                  52.304535
+            ],
             "zoom": 6,
             "layerGroupId": 1,
             "filters": [
@@ -275,7 +279,10 @@ http://jnccdev-api.esdm.co.uk/api/MapId/1
             "order": 11,
             "visible": true,
             "opacity": 0.5,
-            "centre": "[-3.507729, 52.304535]",
+            "center": [
+                   -3.507729,
+                  52.304535
+            ],
             "zoom": 6,
             "layerGroupId": 1,
             "filters": [
@@ -305,7 +312,10 @@ http://jnccdev-api.esdm.co.uk/api/MapId/1
             "order": 12,
             "visible": true,
             "opacity": 0.5,
-            "centre": "[-3.507729, 52.304535]",
+            "center": [
+                   -3.507729,
+                  52.304535
+            ],
             "zoom": 6,
             "layerGroupId": 1,
             "filters": [
@@ -335,7 +345,10 @@ http://jnccdev-api.esdm.co.uk/api/MapId/1
             "order": 2,
             "visible": true,
             "opacity": 0.5,
-            "centre": "[-3.507729, 52.304535]",
+            "center": [
+                   -3.507729,
+                  52.304535
+            ],
             "zoom": 6,
             "layerGroupId": 1,
             "filters": []
@@ -354,7 +367,10 @@ http://jnccdev-api.esdm.co.uk/api/MapId/1
             "order": 21,
             "visible": true,
             "opacity": 0.5,
-            "centre": "[-3.507729, 52.304535]",
+            "center": [
+                   -3.507729,
+                  52.304535
+            ],
             "zoom": 6,
             "layerGroupId": 1,
             "filters": []
@@ -382,7 +398,10 @@ http://jnccdev-api.esdm.co.uk/api/MapId/1
             "order": 21,
             "visible": true,
             "opacity": 0.5,
-            "centre": "[-3.507729, 52.304535]",
+            "center": [
+                   -3.507729,
+                  52.304535
+            ],
             "zoom": 6,
             "layerGroupId": 2,
             "filters": []
@@ -401,7 +420,10 @@ http://jnccdev-api.esdm.co.uk/api/MapId/1
             "order": 21,
             "visible": true,
             "opacity": 0.5,
-            "centre": "[-3.507729, 52.304535]",
+            "center": [
+                   -3.507729,
+                  52.304535
+            ],
             "zoom": 6,
             "layerGroupId": 2,
             "filters": []
@@ -414,18 +436,15 @@ http://jnccdev-api.esdm.co.uk/api/MapId/1
 #### Return a list of Lookup categories:
 http://jnccdev-api.esdm.co.uk/api/Lookup
 ~~~~
-{
-  "lookupCategories": [
+[
     "Habitat",
     "Species"
-  ]
-}
+]
 ~~~~
 #### Return a list of Lookups in a particular Category:
 http://jnccdev-api.esdm.co.uk/api/Lookup/Habitat
 ~~~~
-{
-  "lookupResults": [
+[
     {
       "lookupId": 7,
       "code": "HB0",
@@ -462,8 +481,7 @@ http://jnccdev-api.esdm.co.uk/api/Lookup/Habitat
       "name": "Habitat 5",
       "lookupCategory": "Habitat"
     }
-  ]
-}
+]
 ~~~~
 
 
