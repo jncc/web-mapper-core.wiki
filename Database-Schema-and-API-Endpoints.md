@@ -18,7 +18,7 @@ The fields are defined in the web-api code with comments that explain what they 
 ~~~~
 
 #### MapInstance
-This table holds the list of available Maps. Each Map record consist of the following fields which are defined in the web-api as:
+This table holds the list of available Maps. Each Map record consists of the following fields which are defined in the web-api as:
 ~~~~
         public long MapInstanceId { get; set; }     //Unique Map Instance ID
         public string Name { get; set; }            //Map name
@@ -28,7 +28,7 @@ This table holds the list of available Maps. Each Map record consist of the foll
         public string BaseLayerList { get; set; }   //Comma separated list of (either BaseLayerIds or Names)
         public string VisibleBaseLayer { get; set; }//which BaseLayer is initially visible? (either BaseLayerId or Name)
 ~~~~
-We chose to hold a list of baselayers in a BaseLayerList (which can be BaseLayerIds or Names) rather than hold the baselayer's of each map in a child table, so that the baselayer definitions could be re-used across multiple maps without having to re-specify them over and over again. We also specify which BaseLayer is visible by default (by Name or by BaseLayerId).
+We chose to hold a list of baselayers in 'BaseLayerList' (which can be BaseLayerIds or Names) rather than hold the baselayers of each map in a child table, so that the baselayer definitions could be re-used across multiple maps without having to re-specify them over and over again. We also specify which 'VisibleBaseLayer' is visible by default (by Name or by BaseLayerId).
 
 #### LayerGroup
 This table holds the list of Layer Groups.
@@ -484,4 +484,48 @@ http://jnccdev-api.esdm.co.uk/api/Lookup/Habitat
 ]
 ~~~~
 
+# Database fields and conversion to JSON
+
+For the /api/mapInstance/{name} and /api/MapId/{id} endpoints, some of the field names in the 'MapInstance' and 'Layer' database tables are converted or re-mapped into JSON Array fields.
+
+In MapInstance:
+~~~~
+public string MapCentre = "[-3.507729,  52.304535]"
+~~~~
+becomes an array in the JSON response:
+~~~~
+"center": [
+   -3.507729,
+   52.304535
+]
+~~~~
+
+Also in Layer:
+~~~~
+public string LayerCentre = "[-3.507729,  52.304535]"
+~~~~
+becomes an array in the JSON response:
+~~~~
+"center": [
+   -3.507729,
+   52.304535
+]
+~~~~
+
+Other database fields are mapped with no conversion:
+
+MapInstance:
+
+| Database Field Name | JSON field name |
+| --- | --- |
+| MapZoom | zoom |
+
+Layer:
+
+| Database Field Name | JSON field name |
+| --- | --- |
+| LayerOrder | order |
+| LayerVisible | visible |
+| LayerOpacity | opacity |
+| LayerZoom | zoom |
 
