@@ -100,6 +100,7 @@ Here is an example of a typical 'Filter' entry in the database:
  'LookupCategory' = 'Species'.
 ~~~~
 We use the 'LookupCategory' value to query the web-api for a list of code and name properties to populate a drop down list box in the UI.
+
 A call to '/api/Lookup/Species will be given a list (in JSON):
 ~~~~
 [
