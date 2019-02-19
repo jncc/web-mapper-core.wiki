@@ -478,6 +478,20 @@ http://jnccdev-api.esdm.co.uk/api/Lookup/Habitat
     }
 ]
 ~~~~
+#### Gazetteer Lookup
+Looks up place names that starts with a string:
+http://jnccdev-api.esdm.co.uk/api/gazetteer/br
+~~~~
+[
+  {
+    "gazetteerId": 8,
+    "name": "Brecon (Test)",
+    "longitude": -3.387,
+    "latitude": 51.948,
+    "zoom": 8
+  }
+]
+~~~~
 
 # Database fields and conversion to JSON
 
