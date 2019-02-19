@@ -1,8 +1,8 @@
 This document is Work In Progress and likely to change as the project develops.
 
 ## Database Schema
-The initial schema we have developed looks like this:
-![screenshot_2019-02-19_09-12-06](https://user-images.githubusercontent.com/725219/53003255-79e58f80-3426-11e9-8a35-da183b89c059.png)
+The schema we have developed looks like this:
+![screenshot_2019-02-19_13-44-46](https://user-images.githubusercontent.com/725219/53019400-8d0b5600-344c-11e9-85d5-ae5faac37adf.png)
 
 The tables are described as follows:
 
@@ -165,6 +165,16 @@ This table holds all of the lookups that might be needed. They are all stored in
         public string Code { get; set; }        //lookup code (maps to value in a select box)
         public string Name { get; set; }        //lookup name (maps to the text in a select box)
         public string LookupCategory { get; set; } //which lookup category am I in?
+~~~~
+
+#### Gazetteer
+This table holds a lookup of place names to coordinates and zoom. 
+~~~~
+        public long GazetteerId { get; set; }   //unique Gazetteer ID
+        public string Name { get; set; }        //PlaceName
+        public double Longitude { get; set; }   //Longitude (x)
+        public double Latitude { get; set; }    //Latitude (y)
+        public int Zoom { get; set; }           //Map zoom for feature
 ~~~~
 
 ## API Endpoints
