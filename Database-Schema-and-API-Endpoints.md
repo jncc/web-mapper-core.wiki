@@ -2,7 +2,7 @@ This document is Work In Progress and likely to change as the project develops.
 
 ## Database Schema
 The schema we have developed looks like this:
-![screenshot_2019-02-19_13-44-46](https://user-images.githubusercontent.com/725219/53019400-8d0b5600-344c-11e9-85d5-ae5faac37adf.png)
+![screenshot_2019-02-27_16-28-47](https://user-images.githubusercontent.com/725219/53505925-ce36e200-3aac-11e9-91eb-4cb63ab722d1.png)
 
 The tables are described as follows:
 
@@ -23,11 +23,14 @@ This table holds the list of available Maps. Each Map record consists of the fol
         public long MapInstanceId { get; set; }     //Unique Map Instance ID
         public string Name { get; set; }            //Map name
         public string Description { get; set; }     //Map description (may contain HTML)
-        public string MapCentre { get; set; }       //Initial Map Centre in EPSG:4326, e.g. [-3.5,52.25]
-        public int MapZoom { get; set; }            //Initial Zoom Level 1-22
+        public double MapCentreLon { get; set; }    //Initial Map Centre Longitude in EPSG:4326 (X)
+        public double MapCentreLat { get; set; }    //Initial Map Centre Latitude in EPSG:4326 (Y)
+        public int MapZoom { get; set; }            //Initial Map Zoom Level 1-22
         public string BaseLayerList { get; set; }   //Comma separated list of (either BaseLayerIds or Names)
         public string VisibleBaseLayer { get; set; }//which BaseLayer is initially visible? (either BaseLayerId or Name)
 ~~~~
+*Note:* Some of these database field names will be mapped to different names in the resulting API JSON output!
+
 We chose to hold a list of baselayers in 'BaseLayerList' (which can be BaseLayerIds or Names) rather than hold the baselayers of each map in a child table, so that the baselayer definitions could be re-used across multiple maps without having to re-specify them over and over again. We also specify which 'VisibleBaseLayer' is visible by default (by Name or by BaseLayerId).
 
 #### LayerGroup
@@ -54,18 +57,19 @@ This is the list of Layers which belong to LayerGroups. Some layers can be furth
         public string Type { get; set; }          //Layer Source type e.g. WMS WMTS Tile etc.
         public string Url { get; set; }           //Base Url not including filter params
         public string LayerName { get; set; }     //WMS or WMTS layer name
-        public string StyleName { get; set; }     //WMS or WMTS style name
-        public string LegendLayerName { get; set; } //The name of a single layer that provides the map key   
-        public long LayerOrder { get; set; }      //Initial Order within the Layer Group (or SubLayerGroup)
-        public Boolean LayerVisible { get; set; } //Initial Visibility
+        public string LegendLayerName { get; set; } //The name of a single layer that provides the map key       
+        public long LayerOrder { get; set; }           //Initial Order within the Layer Group (or SubLayerGroup)
+        public Boolean LayerVisible { get; set; }      //Initial Visibility
         [Range(0.0f,1.0f)]
-        public float LayerOpacity { get; set; }   //Initial Opacity
-        public string LayerCentre { get; set; }   //Layer specific Centre in EPSG:4326, e.g. [-3.5,52.25]
-        public int LayerZoom { get; set; }        //Layer specific Zoom Level 1-22
-
+        public float LayerOpacity { get; set; }        //Initial Opacity
+        public double LayerCentreLon { get; set; }    //Layer specific Centre Longitude in EPSG:4326 (X) - overrides Map centre
+        public double LayerCentreLat { get; set; }    //Layer specific Centre Latitude in EPSG:4326 (Y) - overrides Map centre
+        public int LayerZoom { get; set; }        //Layer specific Zoom Level 1-22 - overrides Map zoom
+        
         //foreign keys
         public long LayerGroupId { get; set; }    //which LayerGroup am I in?
 ~~~~
+*Note:* Some of these database field names will be mapped to different names in the resulting API JSON output!
 
 #### Filter
 This is all still open to much discussion, but initially we have defined filters as follows:
@@ -74,10 +78,10 @@ This is all still open to much discussion, but initially we have defined filters
         public string Name { get; set; }            //Filter Name
         public string Description { get; set; }     //Short Descriptive text about the filter (can contain HTML)
         public string MetadataUrl { get; set; }     //(?) icon to page with more info about the filter? 
-        public string Type { get; set; }            //could be one of 'Lookup' (as in select box),'LookupMulti' (multi select box),'Date','Boolean','text'
+        public string Type { get; set; }            //could be one of 'lookup' (multi select box) or 'text'
         public string Attribute { get; set; }       //name of the WMS attribute to send
-        public string LookupCategory { get; set; }  //name of the Filter Category to lookup
-        public Boolean IsComplex { get; set; }      //is this complex filter, using SQL view viewparams instead of OGC?
+        public string LookupCategory { get; set; }  //name of the Filter Category to look up
+        public Boolean IsComplex { get; set; }      //is this complex filter, using SQL view viewparams instead of CQL?
          
         //foreign keys
         public long LayerId { get; set; }           //which Layer do I belong to?
@@ -90,7 +94,7 @@ The 'Attribute' field is what needs to be sent to Geoserver in the query for the
 
 Values for 'Date', 'Boolean' and 'Text' are sent as a WMS parameter defined by the 'Attribute' field to the Geoserver, either as an OGC XML query (simple filters) or as a SQL VIEW query (complex filters) .
 
-If the Type is 'Lookup' or LookupMulti', then the Map will perform a query to the web-api URL '/api/Lookup/{LookupCategory}' with the value of the 'LookupCategory' field. The API will return an array of JSON objects, each containing a 'code' and 'name' properties. The code(s) (single select or multi select) are valid values that should be sent as a WMS parameter(s) defined by the 'Attribute' field to the Geoserver, either as an OGC XML query (simple filters) or as a SQL VIEW query (complex filters) .
+If the Type is 'Lookup', then the Map will perform a query to the web-api URL '/api/Lookup/{LookupCategory}' with the value of the 'LookupCategory' field. The API will return an array of JSON objects, each containing a 'code' and 'name' properties. The code(s) (single select or multi select) are valid values that should be sent as a WMS parameter(s) defined by the 'Attribute' field to the Geoserver, either as an CQL query (simple filters) or as a SQL VIEW query (complex filters) .
 
 Here is an example of a typical 'Filter' entry in the database:
 ~~~~
@@ -143,11 +147,11 @@ A call to '/api/Lookup/Species will be given a list (in JSON):
     }
 ]
 ~~~~
-The map can then display a drop down containing all of the returned species. The user selects 'Species 3', and the map queries the Geoserver with a OGC XML FILTER query as shown in the example below.
+The map can then display a drop down containing all of the returned species. The user selects 'Species 3', and the map queries the Geoserver with a CQL filter query as shown in the example below.
 ~~~~
 http://jnccdev-geo.esdm.co.uk/emodnet/wms?service=WMS&version=1.1.0&request=GetMap&layers=emodnet:eusm2016_200&
 styles=&bbox=-4047295.25,2907255.5,4693708.0,1.272164E7&width=684&height=768&srs=EPSG:3857&format=image/jpeg&
-FILTER=<Filter><PropertyIsEqualTo><PropertyName>species</PropertyName><Literal>SP3</Literal></PropertyIsEqualTo></Filter>
+CQL_FILTER=hab_type%20IN%20(%27SP3%27)
 ~~~~
 
 Complex filters can only be input via a textbox at present. They return the parameters needed for a SQL view, e.g.:
@@ -172,10 +176,13 @@ This table holds a lookup of place names to coordinates and zoom.
 ~~~~
         public long GazetteerId { get; set; }   //unique Gazetteer ID
         public string Name { get; set; }        //PlaceName
-        public double Longitude { get; set; }   //Longitude (x)
-        public double Latitude { get; set; }    //Latitude (y)
-        public int Zoom { get; set; }           //Map zoom for feature
+        public string Category { get; set; }    //Gazetteer Category
+        public double Xmin { get; set; }        //Extent X Min
+        public double Ymin { get; set; }        //Extent Y Min
+        public double Xmax { get; set; }        //Extent X Max
+        public double Ymax { get; set; }        //Extent Y Max
 ~~~~
+*Note:* Some of these database field names will be mapped to different names in the resulting API JSON output!
 
 ## API Endpoints
 The following API endpoints are currently defined, and return real test data which is stored in the database.
@@ -187,27 +194,8 @@ or
 http://jnccdev-api.esdm.co.uk/api/MapInstance
 Returns a JSON array of objects:
 ~~~~
-[
-    {
-      "mapInstanceId": 1,
-      "name": "EMODnet",
-      "description": "<p>Configurable <strong>EMODnet</strong> description.</p><p><a href=\"http://www.emodnet.eu/\" target=\"_blank\">EMODnet</a></p>"
-    },
-    {
-      "mapInstanceId": 2,
-      "name": "OSPAR",
-      "description": "<p>Configurable <strong>OSPAR</strong> description.</p><p><a href=\"https://www.ospar.org/\" target=\"_blank\">OSPAR</a></p>"
-    }
-]
-~~~~
-#### Return a specific map by Name or by mapInstanceId
-http://jnccdev-api.esdm.co.uk/api/MapInstance/emodnet
-or
-http://jnccdev-api.esdm.co.uk/api/MapId/1
-Returns a JSON Object:
-~~~~
 {
-  "mapInstanceId": 1,
+  "mapInstanceId": 3,
   "name": "EMODnet",
   "description": "<p>Configurable <strong>EMODnet</strong> description.</p><p><a href=\"http://www.emodnet.eu/\" target=\"_blank\">EMODnet</a></p>",
   "center": [
@@ -235,36 +223,35 @@ Returns a JSON Object:
   ],
   "layerGroups": [
     {
-      "layerGroupId": 4,
+      "layerGroupId": 37,
       "name": "EMODnet broad-scale seabed habitat map for Europe (EUSeaMap) (Test)",
       "description": "<p>Collection of <strong>Layers</strong></p>",
       "order": 10,
-      "mapInstanceId": 1,
+      "mapInstanceId": 3,
       "layers": [
         {
-          "layerId": 8,
+          "layerId": 85,
           "name": "EUNIS/full-detail habitat classification (Test)",
           "metadataDescription": "Broad-scale seabed habitat map for all European waters. Classified in EUNIS classification system, except where translation is not possible.",
           "metadataUrl": "http://gis.ices.dk/geonetwork/srv/eng/catalog.search#/metadata/02a444c8-bd2d-4e15-8e69-806059103760",
           "downloadURL": "http://www.emodnet-seabedhabitats.eu/access-data/download-data/?linkid=1",
           "subLayerGroup": null,
           "type": "WMS",
-          "url": "//jnccdev-geo.esdm.co.uk/emodnet/wms",
+          "url": "//jnccdev-geo.esdm.co.uk/geoserver/emodnet/wms",
           "layerName": "eusm2016",
-          "styleName": null,
           "legendLayerName": "eusm2016_full",
-          "layerGroupId": 4,
+          "layerGroupId": 37,
           "filters": [
             {
-              "filterId": 2,
+              "filterId": 62,
               "name": "Eunis Habitat (Test)",
               "description": "<p>Filter by <strong>Eunis</strong> Habitat Classifications</p>",
               "metadataUrl": "",
-              "type": "Lookup",
+              "type": "lookup",
               "attribute": "hab_type",
-              "lookupCategory": "EunisHabitat",
+              "lookupCategory": "EunisHabitats",
               "isComplex": false,
-              "layerId": 8
+              "layerId": 85
             }
           ],
           "order": 1,
@@ -277,19 +264,52 @@ Returns a JSON Object:
           "zoom": 6
         },
         {
-          "layerId": 9,
+          "layerId": 86,
           "name": "MSFD Benthic Broad Habitat Types (Test)",
           "metadataDescription": "Broad-scale seabed habitat map for all European waters. Classified into Marine Strategy Framework Directive Benthic Broad Habitat Types.",
           "metadataUrl": "http://gis.ices.dk/geonetwork/srv/eng/catalog.search#/metadata/d23d0516-6ff4-4fb8-bf78-c11991cef78b",
           "downloadURL": "http://www.emodnet-seabedhabitats.eu/access-data/download-data/?linkid=1",
           "subLayerGroup": null,
           "type": "WMS",
-          "url": "//jnccdev-geo.esdm.co.uk/emodnet/wms",
+          "url": "//jnccdev-geo.esdm.co.uk/geoserver/emodnet/wms",
           "layerName": "eusm_msfd",
-          "styleName": null,
           "legendLayerName": "eusm2016_msfd_full",
-          "layerGroupId": 4,
-          "filters": [],
+          "layerGroupId": 37,
+          "filters": [
+            {
+              "filterId": 63,
+              "name": "Eunis Habitat (Test)",
+              "description": "<p>Filter by <strong>Eunis</strong> Habitat Classifications</p>",
+              "metadataUrl": "",
+              "type": "lookup",
+              "attribute": "hab_type",
+              "lookupCategory": "EunisHabitats",
+              "isComplex": false,
+              "layerId": 86
+            },
+            {
+              "filterId": 64,
+              "name": "Ospar Habitat (Test)",
+              "description": "<p>Filter by <strong>Ospar</strong> Habitat Classifications</p>",
+              "metadataUrl": "",
+              "type": "lookup",
+              "attribute": "hab_type",
+              "lookupCategory": "OsparHabitats",
+              "isComplex": false,
+              "layerId": 86
+            },
+            {
+              "filterId": 65,
+              "name": "Habitat (Test)",
+              "description": "<p>Filter by Habitat Classifications</p>",
+              "metadataUrl": "",
+              "type": "lookup",
+              "attribute": "habitat",
+              "lookupCategory": "Habitat",
+              "isComplex": false,
+              "layerId": 86
+            }
+          ],
           "order": 11,
           "visible": false,
           "opacity": 0.8,
@@ -300,19 +320,41 @@ Returns a JSON Object:
           "zoom": 6
         },
         {
-          "layerId": 10,
+          "layerId": 87,
           "name": "Substrate type (Test)",
           "metadataDescription": "Classified biological zones for all European waters. One of several habitat descriptors used to determine the final habitat type.",
           "metadataUrl": "http://gis.ices.dk/geonetwork/srv/eng/catalog.search#/metadata/ad20fbc7-37d4-40b5-a246-8cdb321e4654",
           "downloadURL": "http://www.emodnet-seabedhabitats.eu/access-data/download-data/?linkid=1",
           "subLayerGroup": "Classified habitat descriptors",
           "type": "WMS",
-          "url": "//jnccdev-geo.esdm.co.uk/emodnet/wms",
+          "url": "//jnccdev-geo.esdm.co.uk/geoserver/emodnet/wms",
           "layerName": "eusm_bio",
-          "styleName": null,
           "legendLayerName": "eusm2016_bio_full",
-          "layerGroupId": 4,
-          "filters": [],
+          "layerGroupId": 37,
+          "filters": [
+            {
+              "filterId": 66,
+              "name": "Habitat (Test)",
+              "description": "<p>Filter by Habitat Classifications</p>",
+              "metadataUrl": "",
+              "type": "lookup",
+              "attribute": "habitat",
+              "lookupCategory": "Habitat",
+              "isComplex": true,
+              "layerId": 87
+            },
+            {
+              "filterId": 67,
+              "name": "Species (Test)",
+              "description": "<p>Filter by Species Classifications</p>",
+              "metadataUrl": "",
+              "type": "text",
+              "attribute": "species",
+              "lookupCategory": null,
+              "isComplex": true,
+              "layerId": 87
+            }
+          ],
           "order": 12,
           "visible": false,
           "opacity": 0.8,
@@ -323,18 +365,17 @@ Returns a JSON Object:
           "zoom": 6
         },
         {
-          "layerId": 11,
+          "layerId": 88,
           "name": "Substrate type (Test)",
           "metadataDescription": "Classified seabed substrate types for all European waters. One of several habitat descriptors used to determine the final habitat type. Based on the EMODnet Geology seabed substrate product.",
           "metadataUrl": "http://gis.ices.dk/geonetwork/srv/eng/catalog.search#/metadata/15adae05-99f0-4275-88c3-26d7908b9f0e",
           "downloadURL": "http://www.emodnet-seabedhabitats.eu/access-data/download-data/?linkid=1",
           "subLayerGroup": "Classified habitat descriptors",
           "type": "WMS",
-          "url": "//jnccdev-geo.esdm.co.uk/emodnet/wms",
+          "url": "//jnccdev-geo.esdm.co.uk/geoserver/emodnet/wms",
           "layerName": "eusm_sub",
-          "styleName": null,
           "legendLayerName": "eusm2016_subs_full",
-          "layerGroupId": 4,
+          "layerGroupId": 37,
           "filters": [],
           "order": 2,
           "visible": false,
@@ -346,19 +387,41 @@ Returns a JSON Object:
           "zoom": 6
         },
         {
-          "layerId": 12,
+          "layerId": 89,
           "name": "EUNIS classification for the UK shelf area at 3 arc-second resolution (Test)",
           "metadataDescription": "Case-study in the use of the \"EUSeaMap\" model to drive a higher resolution three arc-second broad-scale habitat map for the UK shelf where sufficient data are available.",
           "metadataUrl": "",
           "downloadURL": "",
           "subLayerGroup": "Regional broad-scale seabed habitat maps",
           "type": "WMS",
-          "url": "//jnccdev-geo.esdm.co.uk/emodnet/wms",
+          "url": "//jnccdev-geo.esdm.co.uk/geoserver/emodnet/wms",
           "layerName": "uksm2016",
-          "styleName": null,
           "legendLayerName": "uk3as",
-          "layerGroupId": 4,
-          "filters": [],
+          "layerGroupId": 37,
+          "filters": [
+            {
+              "filterId": 68,
+              "name": "Species (Test)",
+              "description": "<p>Filter by Species Classifications</p>",
+              "metadataUrl": "",
+              "type": "lookupmulti",
+              "attribute": "species",
+              "lookupCategory": "Species",
+              "isComplex": false,
+              "layerId": 89
+            },
+            {
+              "filterId": 69,
+              "name": "Habitat (Test)",
+              "description": "<p>Filter by Habitat Classifications</p>",
+              "metadataUrl": "",
+              "type": "lookupmulti",
+              "attribute": "habitat",
+              "lookupCategory": "Habitat",
+              "isComplex": false,
+              "layerId": 89
+            }
+          ],
           "order": 21,
           "visible": false,
           "opacity": 0.8,
@@ -371,57 +434,55 @@ Returns a JSON Object:
       ]
     },
     {
-      "layerGroupId": 5,
+      "layerGroupId": 38,
       "name": "Environmental variables that influence habitat type (Test)",
       "description": "<p>Collection of <strong>Layers</strong></p>",
       "order": 20,
-      "mapInstanceId": 1,
+      "mapInstanceId": 3,
       "layers": [
         {
-          "layerId": 13,
+          "layerId": 90,
           "name": "EUSeaMap 2016 Oxygen Regime Group (Test)",
           "metadataDescription": "Description",
           "metadataUrl": "#",
           "downloadURL": "#",
           "subLayerGroup": "Regional broad-scale seabed habitat maps",
           "type": "WMS",
-          "url": "//jnccdev-geo.esdm.co.uk/emodnet/wms",
+          "url": "//jnccdev-geo.esdm.co.uk/geoserver/emodnet/wms",
           "layerName": "eusm_oxy",
-          "styleName": null,
           "legendLayerName": "eusm2016_oxy_full",
-          "layerGroupId": 5,
+          "layerGroupId": 38,
           "filters": [],
           "order": 21,
           "visible": false,
           "opacity": 0.8,
           "center": [
-            -3.507729,
-            52.304535
+            36,
+            43
           ],
-          "zoom": 6
+          "zoom": 7
         },
         {
-          "layerId": 14,
+          "layerId": 91,
           "name": "EUSeaMap 2016 Oxygen Regime Group (Test)",
           "metadataDescription": "Decription",
           "metadataUrl": "#",
           "downloadURL": "#",
           "subLayerGroup": "Regional broad-scale seabed habitat maps",
           "type": "WMS",
-          "url": "//jnccdev-geo.esdm.co.uk/emodnet/wms",
+          "url": "//jnccdev-geo.esdm.co.uk/geoserver/emodnet/wms",
           "layerName": "eusm_oxy",
-          "styleName": null,
           "legendLayerName": "eusm2016_oxy_full",
-          "layerGroupId": 5,
+          "layerGroupId": 38,
           "filters": [],
           "order": 21,
           "visible": false,
           "opacity": 0.8,
           "center": [
-            -3.507729,
-            52.304535
+            36,
+            43
           ],
-          "zoom": 6
+          "zoom": 7
         }
       ]
     }
@@ -437,7 +498,7 @@ http://jnccdev-api.esdm.co.uk/api/Lookup
 ]
 ~~~~
 #### Return a list of Lookups in a particular Category:
-http://jnccdev-api.esdm.co.uk/api/Lookup/Habitat
+http://jnccdev-api.esdm.co.uk/api/lookup/habitat
 ~~~~
 [
     {
@@ -480,15 +541,52 @@ http://jnccdev-api.esdm.co.uk/api/Lookup/Habitat
 ~~~~
 #### Gazetteer Lookup
 Looks up place names that starts with a string:
-http://jnccdev-api.esdm.co.uk/api/gazetteer/br
+http://jnccdev-api.esdm.co.uk/api/gazetteer/po
 ~~~~
 [
   {
-    "gazetteerId": 8,
-    "name": "Brecon (Test)",
-    "longitude": -3.387,
-    "latitude": 51.948,
-    "zoom": 8
+    "gazetteerId": 237,
+    "name": "Polish Exclusive Economic Zone",
+    "category": "EEZ",
+    "extent": [
+      14.201402,
+      19.80486,
+      52.653519,
+      55.92155
+    ]
+  },
+  {
+    "gazetteerId": 194,
+    "name": "Portuguese Exclusive Economic Zone (Azores)",
+    "category": "EEZ",
+    "extent": [
+      -35.585581,
+      -20.599166,
+      33.586358,
+      43.064826
+    ]
+  },
+  {
+    "gazetteerId": 198,
+    "name": "Portuguese Exclusive Economic Zone (Madeira)",
+    "category": "EEZ",
+    "extent": [
+      -21.2245,
+      -12.590454,
+      29.247847,
+      36.469743
+    ]
+  },
+  {
+    "gazetteerId": 199,
+    "name": "Portuguese Exclusive Economic Zone",
+    "category": "EEZ",
+    "extent": [
+      -13.86535,
+      -7.256941,
+      34.877599,
+      42.05467
+    ]
   }
 ]
 ~~~~
@@ -499,7 +597,8 @@ For the /api/mapInstance/{name} and /api/MapId/{id} endpoints, some of the field
 
 In MapInstance:
 ~~~~
-public string MapCentre = "[-3.507729,  52.304535]"
+public double MapCentreLon = -3.507729,
+public double MapCentreLat = 52.304535
 ~~~~
 becomes an array in the JSON response:
 ~~~~
@@ -511,7 +610,8 @@ becomes an array in the JSON response:
 
 Also in Layer:
 ~~~~
-public string LayerCentre = "[-3.507729,  52.304535]"
+public double LayerCentreLon = -3.507729,
+public double LayerCentreLat = 52.304535
 ~~~~
 becomes an array in the JSON response:
 ~~~~
@@ -521,7 +621,24 @@ becomes an array in the JSON response:
 ]
 ~~~~
 
-Other database fields are mapped with no conversion:
+In the Gazeteer
+~~~~
+public double Xmin=-3.9021790028,
+public double Ymin=52.1505680545,
+public double Xmax=-3.1489288807,
+public double Ymax=52.4495366603
+~~~~
+becomes an array in the JSON response:
+~~~~
+"extent": [
+  -3.9021790028,
+  52.1505680545,
+  -3.1489288807,
+  52.4495366603
+]
+~~~~
+
+Other database fields that are mapped with no conversion:
 
 MapInstance:
 
