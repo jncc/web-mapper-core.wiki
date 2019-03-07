@@ -206,7 +206,11 @@ http://jnccdev-api.esdm.co.uk/api/MapId
 or
 http://jnccdev-api.esdm.co.uk/api/MapInstance
 Returns a JSON array of objects:
-~~~~
+<details>
+  <summary>click to see example JSON output</summary>
+  <p>
+
+  ~~~
 {
   "mapInstanceId": 3,
   "name": "EMODnet",
@@ -613,18 +617,34 @@ Returns a JSON array of objects:
     }
   ]
 }
-~~~~
+  ~~~
+
+  </p>
+</details>
+
 #### Return a list of Lookup categories:
 http://jnccdev-api.esdm.co.uk/api/Lookup
-~~~~
+<details>
+  <summary>click to see example JSON output</summary>
+  <p>
+
+  ~~~
 [
     "Habitat",
     "Species"
 ]
-~~~~
+  ~~~
+
+  </p>
+</details>
+
 #### Return a list of Lookups in a particular Category:
 http://jnccdev-api.esdm.co.uk/api/lookup/habitat
-~~~~
+<details>
+  <summary>click to see example JSON output</summary>
+  <p>
+
+  ~~~
 [
     {
       "lookupId": 7,
@@ -663,11 +683,19 @@ http://jnccdev-api.esdm.co.uk/api/lookup/habitat
       "lookupCategory": "Habitat"
     }
 ]
-~~~~
+  ~~~
+
+  </p>
+</details>
+
 #### Gazetteer Lookup
 Looks up place names that starts with a string:
 http://jnccdev-api.esdm.co.uk/api/gazetteer/po
-~~~~
+<details>
+  <summary>click to see example JSON output</summary>
+  <p>
+
+  ~~~
 [
   {
     "gazetteerId": 237,
@@ -714,7 +742,10 @@ http://jnccdev-api.esdm.co.uk/api/gazetteer/po
     ]
   }
 ]
-~~~~
+  ~~~
+
+  </p>
+</details>
 
 # Database fields and conversion to JSON
 
