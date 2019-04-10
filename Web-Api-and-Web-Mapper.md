@@ -135,7 +135,7 @@ For Development mode the config file is called appsetting.Development.json.
 
 The config file contains settings that the web-api will use.
 <details>
-  <summary><b>Click here to view the config file settings that the web-api uses.</b></summary>
+  <summary><b>Click here to view the config file settings that the web-api uses</b></summary>
   <p>
 
 ~~~
@@ -225,7 +225,7 @@ web-published
 
 The config file is called config.prod.json and contains settings that the mapper will use.
 <details>
-  <summary><b>Click here to view the config file settings that the web-map uses.</b></summary>
+  <summary><b>Click here to view the config file settings that the web-map uses</b></summary>
   <p>
 
 ~~~
@@ -248,9 +248,143 @@ The settings that need changing for any particular instance are:
 
 Any changes made to this file are immediately reflected - i.e. no web server restart is required.
 
-It is also possible to customise the look of the mapper by changing some CSS styles in the stylesheet files contained in the directory web-published/jncc-web-map/assets/css .
+It is also possible to customise the look of the mapper by changing some CSS styles in the stylesheet file contained in the file web-published/jncc-web-map/assets/css/map-styles.css .
+The styles that can be changed are listed below with their purpose:
 
-The styles that can be overridden are listed below with their purpose:
+<details>
+  <summary><b>Click here to view 'web-published/jncc-web-map/assets/css/map-styles.css'</b></summary>
+  <p>
 
-TBC
+~~~
+/* Map Styles */
 
+body {
+    color: rgb(90, 90, 90);
+}
+
+/* Primary colours e.g. layer groups in the layer panel, dialog titles */
+.primary {
+    background-color: #0A71B4;
+    color: white;
+}
+
+/* Secondary colours e.g. sub layer groups in the layer panel */
+.secondary {
+    background-color: #61AADF;
+    color: white;
+}
+
+/* Tertiary colours e.g. layers in the layer panel */
+.tertiary {
+    background-color: aliceblue;
+    color: rgb(90, 90, 90);
+}
+
+/* Title at the top of side panels */
+.title {
+    background-color: #012E58;
+    color: white;
+}
+
+/* Highlight colour e.g. for external layers */
+.highlight {
+    background-color: #F8B334;
+    color: #333;
+}
+~~~
+
+  </p>
+</details>
+
+It is also possible to customise the getfeatureinfo responses in the file web-published/jncc-web-map/assets/css/feature-info-styles.css
+
+<details>
+  <summary><b>Click here to view the file 'web-published/jncc-web-map/assets/css/feature-info-styles.css'</b></summary>
+  <p>
+
+~~~
+/* GetFeatureInfo Styles */
+
+/* Default Geoserver featureInfo table */
+table.featureInfo {
+    border-collapse: collapse;
+    margin: 1rem;
+}
+
+table.featureInfo, table.featureInfo th, table.featureInfo td {
+    border: 1px solid black;
+}
+
+table.featureInfo th {
+    background-color: #0A71B4;
+    color: white;
+    font-weight: 400;
+}
+
+table.featureInfo td {
+    background-color: white;
+    color: black;
+    font-weight: 400;
+}
+
+table.featureInfo caption {
+    font-size: 2rem;
+    color: black;
+    text-align: left;
+}
+~~~
+
+
+
+## Using the Web Mapper in an Iframe
+
+In order for the permalinks to correctly reflect the URL of the parent website that is hosting the Iframe, the following Javascript and HTML should be used on the hosting webpage. Make sure that the iframe src attribute is pointing to the URL of the Web Mapper.
+
+
+<details>
+  <summary><b>Click here to see the Javascript for Iframe insertion</b></summary>
+  <p>
+
+~~~
+<div style="width: 100%; height: 600px;">
+<iframe id="map-frame" style="width: 100%; height: 100%;" src="//jnccdev-map.esdm.co.uk/"></iframe>
+</div>
+<script>
+function getSearchParameters() {
+      var prmstr = window.location.search.substr(1);
+      return prmstr != null && prmstr != "" ? transformToAssocArray(prmstr) : {};
+}
+function transformToAssocArray( prmstr ) {
+    var params = {};
+    var prmarr = prmstr.split("&");
+    for ( var i = 0; i < prmarr.length; i++) {
+        var tmparr = prmarr[i].split("=");
+        params[tmparr[0]] = tmparr[1];
+    }
+    return params;
+}
+function applyParameters( paramlist ) {
+    out="";
+    for(i=0;i<paramlist.length;i++) {
+        if(params[paramlist[i]]) {
+            out += String.fromCharCode(38) + paramlist[i] + "=" + params[paramlist[i]];
+            delete params[paramlist[i]];
+        }
+    }
+    return out;
+}
+var params = getSearchParameters();
+var mapsrc=applyParameters( ['zoom','center','layerIds','baseLayerId','activeFilters'] );
+var ifp = window.location.origin + window.location.pathname;
+if(Object.keys(params).length) {
+    ifp += "?";
+    for(var key in params) ifp += key + "=" + params[key] + String.fromCharCode(38);
+    ifp = ifp.substr(0,ifp.length-1);
+}
+var p=document.getElementById('map-frame');
+p.src = p.src + "?ifp=" + btoa(ifp) + mapsrc;
+</script>
+~~~
+
+  </p>
+</details>
