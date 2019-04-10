@@ -170,6 +170,24 @@ The web-api service must be restarted if any config settings are changed. The ea
 kill $(pgrep -f -o 'jncc-web-api')
 ~~~
 
+## Securing web-api
+The web-api also provides basic CRUD pages which expose the database tables for editing. (e.g. https://api.emodnet-seabedhabitats.eu/Index1 for the index page).  The CRUD pages are on various URLs - these are not needed but do provide an easy way of making simple changes to the configuration without needing direct access to the database itself.
+
+These need to be secured against public access.
+The easiest way to do this is in the web server configuration - block access (or only allow access to certain IPs) to any URL that doesn't start with /api e.g.
+
+~~~
+<Location />
+  Require ip 5.196.45.195
+  Require ip 82.69.43.209
+  Require ip 192.168.54
+  Require ip 87.127.21.54
+</Location>
+<Location /api>
+  Require all granted
+</Location>
+~~~
+
 ## Web-Mapper
 
 <details>
