@@ -1,4 +1,6 @@
-The web-api and the web-mapper currently live on the same server - one for Emodnet maps and another server for MPA maps.
+# Introduction
+
+The web-api and the web-mapper services currently live on the same server - and there is one server for Emodnet maps and another server for MPA maps. This does not necessarily have to be the case. Each service could be on a different server with, for example, one web-api service feeding many mappers.
 
 The directory structures for the web-api and the web-mapper are installed in /home/esdm . 
 
