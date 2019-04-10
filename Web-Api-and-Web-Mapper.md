@@ -177,7 +177,7 @@ kill $(pgrep -f -o 'jncc-web-api')
   <p>
 
 ~~~
-web-published/
+web-published
 └── jncc-web-map
     ├── 3rdpartylicenses.txt
     ├── assets
